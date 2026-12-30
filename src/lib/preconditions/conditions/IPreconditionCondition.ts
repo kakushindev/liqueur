@@ -1,5 +1,5 @@
 import type { ArgumentStream } from "@sapphire/lexure";
-import type { proto } from "baileys";
+import type { WAMessage } from "baileys";
 
 import type { Command } from "../../../stores/Command.js";
 import type { PreconditionContext } from "../../../stores/Precondition.js";
@@ -7,7 +7,7 @@ import type { IPreconditionContainer, PreconditionContainerReturn } from "../IPr
 
 export interface IPreconditionCondition {
     messageSequential: (
-        data: proto.IWebMessageInfo,
+        data: WAMessage,
         args: ArgumentStream,
         command: Command,
         entries: readonly IPreconditionContainer[],
@@ -15,7 +15,7 @@ export interface IPreconditionCondition {
     ) => PreconditionContainerReturn;
 
     messageParallel: (
-        data: proto.IWebMessageInfo,
+        data: WAMessage,
         args: ArgumentStream,
         command: Command,
         entries: readonly IPreconditionContainer[],

@@ -3,7 +3,7 @@ import type { LoaderPieceContext, PieceOptions } from "@sapphire/pieces";
 import { Piece } from "@sapphire/pieces";
 import { Result } from "@sapphire/result";
 import type { Awaitable } from "@sapphire/utilities";
-import type { proto } from "baileys";
+import type { WAMessage } from "baileys";
 
 import { PreconditionError } from "../lib/errors/PreconditionError.js";
 import type { UserError } from "../lib/errors/UserError.js";
@@ -18,7 +18,7 @@ export class Precondition extends Piece {
     }
 
     public messageRun?(
-        data: proto.IWebMessageInfo,
+        data: WAMessage,
         args: ArgumentStream,
         command: Command,
         context?: PreconditionContext

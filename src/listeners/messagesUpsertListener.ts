@@ -1,8 +1,10 @@
-import type { BaileysEventMap } from "baileys";
+import type { BaileysEventMap, WAMessage } from "baileys";
 
 import { Events } from "../constants/EventEnums.js";
+import type { PossibleMessageCommandPayload } from "../lib/types/Payloads.js";
 import type { ListenerOptions } from "../stores/Listener.js";
 import { Listener } from "../stores/Listener.js";
+import { getMessageText } from "../utils/getMessageText.js";
 
 export class MessagesUpsert extends Listener {
     public constructor(context: Listener.LoaderContext, options: ListenerOptions) {
@@ -13,21 +15,34 @@ export class MessagesUpsert extends Listener {
         });
     }
 
-    public async run({ messages }: BaileysEventMap["messages.upsert"]): Promise<any> {
-        const messageData = messages[0];
-        const findMessage = messageData.message?.conversation?.length
-            ? messageData.message.conversation
-            : (messageData.message?.extendedTextMessage?.text ??
-              messageData.message?.imageMessage?.caption ??
-              messageData.message?.videoMessage?.caption ??
-              messageData.message?.documentWithCaptionMessage?.message?.documentMessage?.caption ??
-              messageData.message?.groupInviteMessage?.caption ??
-              messageData.message?.liveLocationMessage?.caption);
+    public async run({ messages, type }: BaileysEventMap["messages.upsert"]): Promise<void> {
+        // "append" carries history and offline backlog; only new messages may trigger commands.
+        if (type !== "notify") return;
+        for (const message of messages) await this.#handle(message);
+    }
 
-        if (messageData.key.fromMe && !this.container.client.options.allowSelfCommand) return;
-        const prefix = await this.container.client.options.fetchPrefix(messageData);
-        if (findMessage?.startsWith(prefix)) {
-            this.container.client.emit(Events.PossibleMessageCommand, messageData, findMessage.substring(1));
+    async #handle(message: WAMessage): Promise<void> {
+        const { client } = this.container;
+        if (message.key.fromMe && !client.options.allowSelfCommand) return;
+
+        const text = getMessageText(message);
+        if (!text) return;
+
+        const prefixes = await client.options.fetchPrefix(message);
+        if (prefixes === null) return;
+
+        let prefix: string | undefined;
+        for (const candidate of typeof prefixes === "string" ? [prefixes] : prefixes) {
+            if (text.startsWith(candidate) && (prefix === undefined || candidate.length > prefix.length)) {
+                prefix = candidate;
+            }
         }
+        if (prefix === undefined) return;
+
+        client.emit(Events.PossibleMessageCommand, {
+            message,
+            prefix,
+            content: text.slice(prefix.length)
+        } satisfies PossibleMessageCommandPayload);
     }
 }
