@@ -2,120 +2,104 @@
 
 # liqueur
 
-A rich-featured and flexible command framework to develop WhatsApp bot with Baileys inspired by [@sapphire](https://www.sapphirejs.dev) framework.
+A command framework for WhatsApp bots built on [Baileys](https://github.com/WhiskeySockets/Baileys), inspired by [Sapphire](https://www.sapphirejs.dev).
 
 [![GitHub](https://img.shields.io/github/license/kakushindev/liqueur)](https://github.com/kakushindev/liqueur/blob/main/LICENSE)
 [![npm](https://img.shields.io/npm/v/liqueur?color=crimson&logo=npm&style=flat-square)](https://www.npmjs.com/package/liqueur)
 
+[Documentation](https://kakushindev.github.io/liqueur/) · [Getting started](https://kakushindev.github.io/liqueur/guide/getting-started) · [Migrating to v2](https://kakushindev.github.io/liqueur/guide/migrating-to-v2)
+
 </div>
 
-# Installation
+## Features
 
-```bash
-npm i liqueur
+- **Pieces**: commands, listeners and preconditions are classes in folders, loaded and reloadable through [@sapphire/pieces](https://github.com/sapphiredev/pieces).
+- **Argument parsing**: quotes, flags and options via [@sapphire/lexure](https://github.com/sapphiredev/utilities/tree/main/packages/lexure).
+- **Preconditions**: reusable checks combined with AND/OR, sequential or parallel, per command or global.
+- **Baileys 7**: listen to any socket event, keep listeners across reconnections, print pairing QR codes.
+- **Typed events** for every step of a command, from prefix match to completion.
+
+## Requirements
+
+- Node.js 24 or newer
+- Baileys 7 (`baileys`)
+
+## Installation
+
+```sh
+pnpm add liqueur baileys
+# or
+npm install liqueur baileys
 ```
 
-# Usage
-
-The usage is similar to `@sapphire/framework`, you can open [our coming soon](https://github.com/kakushindev/) example bot to get started.
-
-## Listening to Baileys' socket
-
-Because Baileys' event emitter is kinda different (not a pure `EventEmitter`), you can use the following options to listen to it:
+## Quick start
 
 ```ts
-@ApplyOptions<ListenerOptions>({
-    event: "connection.update", // Change the event name
-    emitter: "baileysEmitter" // Specify the emitter (must be "baileysEmitter" !!)
-})
-```
-
-> While doing so will make the listener listens to the Baileys' event emitter. If you didn't specify the emitter name, it will listens to `FrameworkClient` internal events as defined [here](https://github.com/kakushindev/liqueur/blob/main/src/constants/EventEnums.ts)
-
-## Handle credentials nor connection update
-
-We didn't handle the `creds.update` nor `connection.update` event by default. To make the bot working, please handle it according to your respective auth's state handler.
-
-For example, using `useMultiFileAuthState`:
-
-```ts
-import { container } from "@sapphire/pieces";
-
-@ApplyOptions<ListenerOptions>({
-    event: "creds.update",
-    emitter: "baileysEmitter"
-})
-export class CredsUpdate extends Listener {
-    public async run(): Promise<any> {
-        await container.authState?.saveCreds();
-        this.container.client.logger.info("Credentials has been updated.");
-    }
-}
-```
-
-...in your main file:
-
-```ts
-import { container } from "@sapphire/pieces";
-import { useMultiFileAuthState, makeWASocket } from "@whiskeysockets/baileys";
-
-const loggerOptions = createLogger({
-    name: "WhatsApp-bot",
-    debug: mode === "dev"
-});
+import { makeCacheableSignalKeyStore, makeWASocket, useMultiFileAuthState } from "baileys";
+// src/main.ts
+import { FrameworkClient, container } from "liqueur";
 
 const client = new FrameworkClient({
-    baseUserDirectory: "dist",
-    fetchPrefix: () => Promise.resolve(prefix),
-    makeWASocket: () => {
-        container.authState = useMultiFileAuthState("auth_state");
+    baseUserDirectory: import.meta.dirname,
+    fetchPrefix: () => "!",
+    printQRInTerminal: true,
+    loggerOptions: { name: "my-bot", debug: true },
+    makeWASocket: async () => {
+        const { state, saveCreds } = await useMultiFileAuthState("auth_state");
+        container.saveCreds = saveCreds;
         return makeWASocket({
-            auth: {
-                // Pass the auth strategy here
-                creds: container.authState.state.creds,
-                // @ts-expect-error-next-line
-                keys: makeCacheableSignalKeyStore(container.authState.state.keys, logger)
-            },
-            printQRInTerminal: true
+            auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, client.logger) },
+            logger: client.logger
         });
-    },
-    logger
+    }
 });
-```
 
-Don't forget to handle the reconnection:
+await client.login();
 
-```ts
-import { Boom } from "@hapi/boom";
-import { ApplyOptions } from "@nezuchan/decorators";
-import { cast } from "@sapphire/utilities";
-import { BaileysEventMap, DisconnectReason, useMultiFileAuthState } from "@whiskeysockets/baileys";
-import { Listener, ListenerOptions } from "liqueur";
-
-@ApplyOptions<ListenerOptions>({
-    event: "connection.update",
-    emitter: "baileysEmitter"
-})
-export class ConnectionUpdate extends Listener {
-    public async run({ lastDisconnect, connection }: BaileysEventMap["connection.update"]): Promise<any> {
-        const shouldReconnect =
-            cast<Boom | undefined>(lastDisconnect)?.output?.statusCode !== DisconnectReason.loggedOut;
-        if (connection === "close") {
-            this.container.client.logger.warn(
-                `Connection closed due to ${
-                    lastDisconnect?.error?.message ?? "unknown reason"
-                }, reconnecting ${shouldReconnect}`
-            );
-            if (shouldReconnect) {
-                await this.container.client.login();
-            }
-        } else if (connection === "open") {
-            this.container.client.logger.info("Opened connection.");
-        }
+declare module "@sapphire/pieces" {
+    interface Container {
+        saveCreds: () => Promise<void>;
     }
 }
 ```
 
-# Credits
+```ts
+import type { WAMessage } from "baileys";
+// src/commands/ping.ts
+import { ApplyOptions, Command, type CommandOptions } from "liqueur";
 
-Thanks to [@sapphire](https://github.com/sapphiredev/) developers for giving inspiration and concepts. This framework 100% based on their packages and designs.
+@ApplyOptions<CommandOptions>({ description: "Checks that the bot is alive" })
+export class PingCommand extends Command {
+    public override async messageRun(message: WAMessage): Promise<void> {
+        await this.container.client.socket!.sendMessage(message.key.remoteJid!, { text: "Pong!" }, { quoted: message });
+    }
+}
+```
+
+liqueur leaves saving credentials and reconnecting to you, since both depend on your auth storage. The [Connection and auth](https://kakushindev.github.io/liqueur/guide/connection) guide has both listeners ready to copy.
+
+## Documentation
+
+The documentation lives in [`docs/`](./docs) and is published at **https://kakushindev.github.io/liqueur/**. To preview it locally:
+
+```sh
+pnpm install
+pnpm docs:dev
+```
+
+## Development
+
+```sh
+pnpm install
+pnpm lint      # oxlint + oxfmt --check
+pnpm format    # oxfmt
+pnpm compile   # tsc
+```
+
+## Credits
+
+Thanks to the [Sapphire](https://github.com/sapphiredev/) developers for the inspiration and concepts. This framework is built on their packages and designs.
+
+## License
+
+[AGPL-3.0](./LICENSE)
