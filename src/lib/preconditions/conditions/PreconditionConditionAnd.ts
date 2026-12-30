@@ -11,8 +11,8 @@ export const PreconditionConditionAnd: IPreconditionCondition = {
 
         return Result.ok();
     },
-    async messageParallel(args, data, command, entries, context) {
-        const results = await Promise.all(entries.map(entry => entry.messageRun(args, data, command, context)));
+    async messageParallel(data, args, command, entries, context) {
+        const results = await Promise.all(entries.map(entry => entry.messageRun(data, args, command, context)));
         return results.find(res => res.isErr()) ?? Result.ok();
     }
 };
