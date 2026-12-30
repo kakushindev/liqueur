@@ -1,4 +1,4 @@
-name: Lint code and compile setup script
+name: Lint code and compile
 
 on:
     push:
@@ -9,6 +9,48 @@ on:
             - "**"
 
 jobs:
-    test:
-        uses: kakushindev/workflows/.github/workflows/lint-and-compile-test.yml@main
-        secrets: inherit
+    lint:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v7
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .node-version
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Lint code
+              run: pnpm run lint
+
+    compile:
+        needs: lint
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v7
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .node-version
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Compile
+              run: pnpm run compile
+
+            - name: Build documentation
+              run: pnpm run docs:build
