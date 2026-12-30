@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 import { PrefixedStrategy } from "@sapphire/lexure";
 import { Option } from "@sapphire/result";
 
@@ -16,7 +15,12 @@ export class FlagUnorderedStrategy extends PrefixedStrategy {
     public readonly flags: readonly string[] | true;
     public readonly options: readonly string[] | true;
 
-    public constructor({ flags, options, prefixes = ["--", "-", "—"], separators = ["=", ":"] }: FlagStrategyOptions = {}) {
+    public constructor({
+        flags,
+        options,
+        prefixes = ["--", "-", "—"],
+        separators = ["=", ":"]
+    }: FlagStrategyOptions = {}) {
         super(prefixes, separators);
         this.flags = flags || [];
         this.options = options || [];

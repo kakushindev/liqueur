@@ -1,6 +1,7 @@
 import { Result } from "@sapphire/result";
-import { IPreconditionCondition } from "./IPreconditionCondition.js";
-import { PreconditionContainerResult } from "../IPreconditionContainer.js";
+
+import type { PreconditionContainerResult } from "../IPreconditionContainer.js";
+import type { IPreconditionCondition } from "./IPreconditionCondition.js";
 
 export const PreconditionConditionOr: IPreconditionCondition = {
     async messageSequential(data, args, command, entries, context) {

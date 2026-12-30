@@ -9,30 +9,35 @@ A rich-featured and flexible command framework to develop WhatsApp bot with Bail
 
 </div>
 
-
 # Installation
+
 ```bash
 npm i liqueur
 ```
 
 # Usage
+
 The usage is similar to `@sapphire/framework`, you can open [our coming soon](https://github.com/kakushindev/) example bot to get started.
 
 ## Listening to Baileys' socket
+
 Because Baileys' event emitter is kinda different (not a pure `EventEmitter`), you can use the following options to listen to it:
+
 ```ts
 @ApplyOptions<ListenerOptions>({
     event: "connection.update", // Change the event name
     emitter: "baileysEmitter" // Specify the emitter (must be "baileysEmitter" !!)
 })
 ```
+
 > While doing so will make the listener listens to the Baileys' event emitter. If you didn't specify the emitter name, it will listens to `FrameworkClient` internal events as defined [here](https://github.com/kakushindev/liqueur/blob/main/src/constants/EventEnums.ts)
 
-
 ## Handle credentials nor connection update
+
 We didn't handle the `creds.update` nor `connection.update` event by default. To make the bot working, please handle it according to your respective auth's state handler.
 
 For example, using `useMultiFileAuthState`:
+
 ```ts
 import { container } from "@sapphire/pieces";
 
@@ -47,7 +52,9 @@ export class CredsUpdate extends Listener {
     }
 }
 ```
+
 ...in your main file:
+
 ```ts
 import { container } from "@sapphire/pieces";
 import { useMultiFileAuthState, makeWASocket } from "@whiskeysockets/baileys";
@@ -70,19 +77,20 @@ const client = new FrameworkClient({
                 keys: makeCacheableSignalKeyStore(container.authState.state.keys, logger)
             },
             printQRInTerminal: true
-        })
+        });
     },
     logger
 });
 ```
 
 Don't forget to handle the reconnection:
+
 ```ts
-import { Listener, ListenerOptions } from "liqueur";
-import { BaileysEventMap, DisconnectReason, useMultiFileAuthState } from "@whiskeysockets/baileys";
 import { Boom } from "@hapi/boom";
-import { cast } from "@sapphire/utilities";
 import { ApplyOptions } from "@nezuchan/decorators";
+import { cast } from "@sapphire/utilities";
+import { BaileysEventMap, DisconnectReason, useMultiFileAuthState } from "@whiskeysockets/baileys";
+import { Listener, ListenerOptions } from "liqueur";
 
 @ApplyOptions<ListenerOptions>({
     event: "connection.update",
@@ -90,10 +98,12 @@ import { ApplyOptions } from "@nezuchan/decorators";
 })
 export class ConnectionUpdate extends Listener {
     public async run({ lastDisconnect, connection }: BaileysEventMap["connection.update"]): Promise<any> {
-        const shouldReconnect = cast<Boom | undefined>(lastDisconnect)?.output?.statusCode !== DisconnectReason.loggedOut;
+        const shouldReconnect =
+            cast<Boom | undefined>(lastDisconnect)?.output?.statusCode !== DisconnectReason.loggedOut;
         if (connection === "close") {
             this.container.client.logger.warn(
-                `Connection closed due to ${lastDisconnect?.error?.message ?? "unknown reason"
+                `Connection closed due to ${
+                    lastDisconnect?.error?.message ?? "unknown reason"
                 }, reconnecting ${shouldReconnect}`
             );
             if (shouldReconnect) {
@@ -107,4 +117,5 @@ export class ConnectionUpdate extends Listener {
 ```
 
 # Credits
+
 Thanks to [@sapphire](https://github.com/sapphiredev/) developers for giving inspiration and concepts. This framework 100% based on their packages and designs.

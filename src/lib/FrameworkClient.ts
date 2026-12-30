@@ -1,13 +1,17 @@
-import { CommandStore } from "../stores/CommandStore.js";
-import { PreconditionStore } from "../stores/PreconditionStore.js";
-import { ListenerStore } from "../stores/ListenerStore.js";
-import { makeWASocket, proto } from "@whiskeysockets/baileys";
-import { LoggerOptions, createLogger } from "../utils/Logger.js";
-import { Store, container, Piece } from "@sapphire/pieces";
+import EventEmitter from "node:events";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import EventEmitter from "node:events";
-import { Logger } from "pino";
+
+import type { Store, Piece } from "@sapphire/pieces";
+import { container } from "@sapphire/pieces";
+import type { makeWASocket, proto } from "@whiskeysockets/baileys";
+import type { Logger } from "pino";
+
+import { CommandStore } from "../stores/CommandStore.js";
+import { ListenerStore } from "../stores/ListenerStore.js";
+import { PreconditionStore } from "../stores/PreconditionStore.js";
+import type { LoggerOptions } from "../utils/Logger.js";
+import { createLogger } from "../utils/Logger.js";
 
 export class FrameworkClient extends EventEmitter {
     public stores = container.stores;
@@ -20,7 +24,8 @@ export class FrameworkClient extends EventEmitter {
         if (options.logger) {
             this.logger = options.logger;
         } else {
-            if (!this.options.loggerOptions) throw new Error("FrameworkClient#loggerOptions must be passed if FrameworkClient#logger is undefined.");
+            if (!this.options.loggerOptions)
+                throw new Error("FrameworkClient#loggerOptions must be passed if FrameworkClient#logger is undefined.");
             this.logger = createLogger(this.options.loggerOptions);
         }
     }
@@ -34,11 +39,9 @@ export class FrameworkClient extends EventEmitter {
 
         const currentDir = dirname(fileURLToPath(import.meta.url));
         this.stores
-            .register(new ListenerStore()
-                .registerPath(resolve(currentDir, "..", "listeners")))
+            .register(new ListenerStore().registerPath(resolve(currentDir, "..", "listeners")))
             .register(new CommandStore())
-            .register(new PreconditionStore()
-                .registerPath(resolve(currentDir, "..", "preconditions")));
+            .register(new PreconditionStore().registerPath(resolve(currentDir, "..", "preconditions")));
 
         this.stores.registerPath(this.options.baseUserDirectory);
         await Promise.all([...this.stores.values()].map((store: Store<Piece>) => store.loadAll()));

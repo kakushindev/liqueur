@@ -1,10 +1,10 @@
 name: Publish to NPM & GitHub registry
 
 on:
-  release:
-    types: [created]
+    release:
+        types: [created]
 
 jobs:
-  publish:
-    uses: kakushindev/workflows/.github/workflows/pnpm-publish.yml@main
-    secrets: inherit
+    publish:
+        uses: kakushindev/workflows/.github/workflows/pnpm-publish.yml@main
+        secrets: inherit
