@@ -1,4 +1,11 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "extends": ["github>kakushindev/renovate-config"]
+    "extends": ["github>kakushindev/renovate-config", "security:minimumReleaseAgeNpm"],
+    "packageRules": [
+        {
+            "description": "engines is the minimum version users need, so it is only raised by hand",
+            "matchDepTypes": ["engines"],
+            "enabled": false
+        }
+    ]
 }
