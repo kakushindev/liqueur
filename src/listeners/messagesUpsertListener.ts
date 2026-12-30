@@ -3,13 +3,16 @@ import type { BaileysEventMap } from "baileys";
 import { Events } from "../constants/EventEnums.js";
 import type { ListenerOptions } from "../stores/Listener.js";
 import { Listener } from "../stores/Listener.js";
-import { ApplyOptions } from "../utils/ApplyOptions.js";
 
-@ApplyOptions<ListenerOptions>({
-    event: "messages.upsert",
-    emitter: "baileysEmitter"
-})
 export class MessagesUpsert extends Listener {
+    public constructor(context: Listener.LoaderContext, options: ListenerOptions) {
+        super(context, {
+            ...options,
+            event: "messages.upsert",
+            emitter: "baileysEmitter"
+        });
+    }
+
     public async run({ messages }: BaileysEventMap["messages.upsert"]): Promise<any> {
         const messageData = messages[0];
         const findMessage = messageData.message?.conversation?.length

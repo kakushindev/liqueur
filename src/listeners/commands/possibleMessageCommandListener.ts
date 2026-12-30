@@ -3,12 +3,15 @@ import type { proto } from "baileys";
 import { Events } from "../../constants/EventEnums.js";
 import type { ListenerOptions } from "../../stores/Listener.js";
 import { Listener } from "../../stores/Listener.js";
-import { ApplyOptions } from "../../utils/ApplyOptions.js";
 
-@ApplyOptions<ListenerOptions>({
-    event: Events.PossibleMessageCommand
-})
 export class possibleMessageCommandRun extends Listener {
+    public constructor(context: Listener.LoaderContext, options: ListenerOptions) {
+        super(context, {
+            ...options,
+            event: Events.PossibleMessageCommand
+        });
+    }
+
     public run(msg: proto.IWebMessageInfo, content: string): any {
         const args = content.split(/ +/g);
         const commandName = args[0];
