@@ -1,15 +1,44 @@
 name: Publish to npm
+run-name: Publish liqueur from ${{ inputs.ref }} (${{ inputs.tag }})
 
 on:
-    release:
-        types: [created]
+    workflow_dispatch:
+        inputs:
+            ref:
+                description: The branch or tag to publish
+                required: true
+                default: main
+                type: string
+            tag:
+                description: The npm dist-tag to publish under
+                required: true
+                default: latest
+                type: choice
+                options:
+                    - latest
+                    - next
+
+permissions:
+    contents: read
+
+concurrency:
+    group: publish
+    cancel-in-progress: false
 
 jobs:
     publish:
+        name: Publish liqueur
         runs-on: ubuntu-latest
+        if: github.repository_owner == 'kakushindev'
+        permissions:
+            contents: read
+            # Lets npm authenticate through trusted publishing (OIDC) and sign provenance.
+            id-token: write
         steps:
             - name: Checkout repository
               uses: actions/checkout@v7
+              with:
+                  ref: ${{ inputs.ref }}
 
             - name: Setup pnpm
               uses: pnpm/action-setup@v6
@@ -19,7 +48,6 @@ jobs:
               with:
                   node-version-file: .node-version
                   cache: pnpm
-                  registry-url: https://registry.npmjs.org/
 
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
@@ -27,7 +55,8 @@ jobs:
             - name: Build
               run: pnpm run build
 
-            - name: Publish package to npm
-              run: pnpm run release --registry https://registry.npmjs.org/
+            # Trusted publishing is implemented by the npm CLI (11.5.1 or later), so publish with npm.
+            - name: Publish to npm
+              run: npm publish --access public --provenance --tag "${DIST_TAG}"
               env:
-                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+                  DIST_TAG: ${{ inputs.tag }}
