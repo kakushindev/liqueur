@@ -7,6 +7,7 @@ import type { Logger } from "pino";
 
 import { possibleMessageCommandRun } from "../listeners/commands/possibleMessageCommandListener.js";
 import { preMessageCommandRun } from "../listeners/commands/preMessageCommandRunListener.js";
+import { ConnectionUpdateQR } from "../listeners/connectionUpdateQRListener.js";
 import { MessagesUpsert } from "../listeners/messagesUpsertListener.js";
 import { CommandStore } from "../stores/CommandStore.js";
 import { ListenerStore } from "../stores/ListenerStore.js";
@@ -40,6 +41,9 @@ export class FrameworkClient extends EventEmitter {
         void listeners.loadPiece({ name: "CoreMessagesUpsert", piece: MessagesUpsert });
         void listeners.loadPiece({ name: "CorePossibleMessageCommand", piece: possibleMessageCommandRun });
         void listeners.loadPiece({ name: "CorePreMessageCommandRun", piece: preMessageCommandRun });
+        if (options.printQRInTerminal) {
+            void listeners.loadPiece({ name: "CoreConnectionUpdateQR", piece: ConnectionUpdateQR });
+        }
         this.stores.registerPath(options.baseUserDirectory);
     }
 
@@ -93,4 +97,9 @@ export interface FrameworkClientOptions {
     allowSelfCommand?: boolean;
     /** Whether command names are matched case-insensitively. Command names and aliases must be lowercase. */
     caseInsensitiveCommands?: boolean;
+    /**
+     * Whether pairing QR codes are printed to the terminal. Baileys 7 removed its own
+     * `printQRInTerminal` socket option.
+     */
+    printQRInTerminal?: boolean;
 }
