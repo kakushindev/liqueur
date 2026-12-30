@@ -1,3 +1,4 @@
 allowBuilds:
     baileys: false
+    esbuild: true
     protobufjs: false
