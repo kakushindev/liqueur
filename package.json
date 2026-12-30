@@ -1,7 +1,7 @@
 {
     "name": "liqueur",
     "version": "2.0.0",
-    "description": "A rich-featured and flexible command framework for building WhatsApp bot with baileys inspired by @sapphire framework.",
+    "description": "A rich-featured and flexible command framework for building WhatsApp bot with baileys inspired by @sapphirejs framework.",
     "keywords": [
         "baileys",
         "framework",

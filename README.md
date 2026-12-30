@@ -98,7 +98,7 @@ pnpm compile   # tsc
 
 ## Credits
 
-Thanks to the [Sapphire](https://github.com/sapphiredev/) developers for the inspiration and concepts. This framework is built on their packages and designs.
+Thanks to the [Sapphire](https://www.sapphirejs.dev/) developers for the inspiration and concepts. This framework is built on their packages and designs.
 
 ## License
 
