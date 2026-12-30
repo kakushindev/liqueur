@@ -1,6 +1,6 @@
 import { Collection } from "@discordjs/collection";
 import type { ArgumentStream } from "@sapphire/lexure";
-import type { proto } from "baileys";
+import type { WAMessage } from "baileys";
 
 import type { Command } from "../../stores/Command.js";
 import type { PreconditionContext, PreconditionKeys, SimplePreconditionKeys } from "../../stores/Precondition.js";
@@ -85,7 +85,7 @@ export class PreconditionContainerArray implements IPreconditionContainer {
     }
 
     public messageRun(
-        data: proto.IWebMessageInfo,
+        data: WAMessage,
         args: ArgumentStream,
         command: Command,
         context?: PreconditionContext | undefined

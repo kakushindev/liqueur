@@ -1,9 +1,13 @@
 import { ArgumentStream, Parser } from "@sapphire/lexure";
 import { Result } from "@sapphire/result";
-import type { proto } from "baileys";
 
 import { Events } from "../../constants/EventEnums.js";
-import type { Command } from "../../stores/Command.js";
+import type {
+    MessageCommandFinishPayload,
+    MessageCommandPayload,
+    MessageCommandRunPayload,
+    MessageCommandSuccessPayload
+} from "../../lib/types/Payloads.js";
 import type { ListenerOptions } from "../../stores/Listener.js";
 import { Listener } from "../../stores/Listener.js";
 
@@ -15,36 +19,45 @@ export class preMessageCommandRun extends Listener {
         });
     }
 
-    public async run({
-        msg,
-        command,
-        rawArgs
-    }: {
-        msg: proto.IWebMessageInfo;
-        command: Command;
-        rawArgs: string[];
-    }): Promise<any> {
-        const parser = new Parser(command.strategy);
-        const stream = new ArgumentStream(parser.run(command.lexer.run(rawArgs.slice(1).join(" "))));
-        const payload = { msg, command, rawArgs };
+    public async run(payload: MessageCommandPayload): Promise<void> {
+        const { client, stores } = this.container;
+        const { message, command, prefix, commandName, parameters } = payload;
+        const args = new ArgumentStream(new Parser(command.strategy).run(command.lexer.run(parameters)));
+        const runPayload: MessageCommandRunPayload = { ...payload, args };
 
-        const globalResult = await this.container.stores.get("preconditions").messageRun(msg, stream, command, payload);
+        const globalResult = await stores.get("preconditions").messageRun(message, args, command, runPayload);
         if (globalResult.isErr()) {
-            this.container.client.emit(Events.MessageCommandDenied, globalResult.unwrapErr(), payload);
+            client.emit(Events.MessageCommandDenied, globalResult.unwrapErr(), runPayload);
             return;
         }
 
-        const localResult = await payload.command.preconditions.messageRun(msg, stream, command, payload);
+        const localResult = await command.preconditions.messageRun(message, args, command, runPayload);
         if (localResult.isErr()) {
-            this.container.client.emit(Events.MessageCommandDenied, localResult.unwrapErr(), payload);
+            client.emit(Events.MessageCommandDenied, localResult.unwrapErr(), runPayload);
             return;
         }
 
-        const result = await Result.fromAsync(() => command.messageRun!(msg, stream));
+        // Preconditions may have consumed arguments; the command always starts from the beginning.
+        args.reset();
+        client.emit(Events.MessageCommandAccepted, runPayload);
+
+        const start = performance.now();
+        const result = await Result.fromAsync(() => command.messageRun!(message, args, { prefix, commandName }));
+        const duration = performance.now() - start;
+
         if (result.isOk()) {
-            this.container.client.emit(Events.MessageCommandAccepted, payload);
+            client.emit(Events.MessageCommandSuccess, {
+                ...runPayload,
+                result: result.unwrap()
+            } satisfies MessageCommandSuccessPayload);
         } else {
-            this.container.client.emit(Events.MessageCommandError, result.unwrapErr(), payload);
+            client.emit(Events.MessageCommandError, result.unwrapErr(), runPayload);
         }
+
+        client.emit(Events.MessageCommandFinish, {
+            ...runPayload,
+            success: result.isOk(),
+            duration
+        } satisfies MessageCommandFinishPayload);
     }
 }

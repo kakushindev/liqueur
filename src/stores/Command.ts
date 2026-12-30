@@ -3,12 +3,13 @@ import { Lexer } from "@sapphire/lexure";
 import type { AliasPieceOptions, LoaderPieceContext } from "@sapphire/pieces";
 import { AliasPiece } from "@sapphire/pieces";
 import type { Awaitable } from "@sapphire/utilities";
-import type { proto } from "baileys";
+import type { WAMessage } from "baileys";
 
 import type { FlagStrategyOptions } from "../lib/FlagUnorderedStrategy.js";
 import { FlagUnorderedStrategy } from "../lib/FlagUnorderedStrategy.js";
 import type { PreconditionEntryResolvable } from "../lib/preconditions/PreconditionContainerArray.js";
 import { PreconditionContainerArray } from "../lib/preconditions/PreconditionContainerArray.js";
+import type { MessageCommandContext } from "../lib/types/Payloads.js";
 
 export class Command extends AliasPiece<CommandOptions> {
     public lexer: Lexer;
@@ -44,7 +45,7 @@ export class Command extends AliasPiece<CommandOptions> {
         this.preconditions = new PreconditionContainerArray(options.preconditions);
     }
 
-    public messageRun?(data: proto.IWebMessageInfo, args: ArgumentStream): Awaitable<unknown>;
+    public messageRun?(message: WAMessage, args: ArgumentStream, context: MessageCommandContext): Awaitable<unknown>;
 }
 
 export interface CommandOptions extends AliasPieceOptions, FlagStrategyOptions {

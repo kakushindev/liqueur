@@ -1,7 +1,7 @@
 import type { ArgumentStream } from "@sapphire/lexure";
 import type { Result } from "@sapphire/result";
 import type { Awaitable } from "@sapphire/utilities";
-import type { proto } from "baileys";
+import type { WAMessage } from "baileys";
 
 import type { Command } from "../../stores/Command.js";
 import type { PreconditionContext } from "../../stores/Precondition.js";
@@ -15,7 +15,7 @@ export type AsyncPreconditionContainerReturn = Promise<PreconditionContainerResu
 
 export interface IPreconditionContainer {
     messageRun: (
-        data: proto.IWebMessageInfo,
+        data: WAMessage,
         args: ArgumentStream,
         command: Command,
         context?: PreconditionContext

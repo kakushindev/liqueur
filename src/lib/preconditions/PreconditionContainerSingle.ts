@@ -3,7 +3,7 @@ import { container } from "@sapphire/pieces";
 import type { Result } from "@sapphire/result";
 import { err } from "@sapphire/result";
 import type { Awaitable } from "@sapphire/utilities";
-import type { proto } from "baileys";
+import type { WAMessage } from "baileys";
 
 import type { Command } from "../../stores/Command.js";
 import type {
@@ -45,7 +45,7 @@ export class PreconditionContainerSingle implements IPreconditionContainer {
     }
 
     public messageRun(
-        data: proto.IWebMessageInfo,
+        data: WAMessage,
         args: ArgumentStream,
         command: Command,
         context?: PreconditionContext | undefined

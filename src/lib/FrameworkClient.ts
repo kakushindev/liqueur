@@ -1,7 +1,8 @@
 import { EventEmitter } from "node:events";
 
 import { container } from "@sapphire/pieces";
-import type { BaileysEventEmitter, proto, WASocket } from "baileys";
+import type { Awaitable } from "@sapphire/utilities";
+import type { BaileysEventEmitter, WAMessage, WASocket } from "baileys";
 import type { Logger } from "pino";
 
 import { possibleMessageCommandRun } from "../listeners/commands/possibleMessageCommandListener.js";
@@ -78,9 +79,18 @@ declare module "@sapphire/pieces" {
 export interface FrameworkClientOptions {
     /** The directory containing the `commands`, `listeners` and `preconditions` folders. */
     baseUserDirectory?: string;
-    fetchPrefix: (msg: proto.IWebMessageInfo) => Promise<string>;
-    makeWASocket: () => Promise<WASocket>;
+    /**
+     * Returns the prefix, or prefixes, for a message. When several match, the longest wins.
+     * Return `null` to ignore the message.
+     */
+    fetchPrefix: (message: WAMessage) => Awaitable<string | readonly string[] | null>;
+    /** Creates the Baileys socket. Called on every {@link FrameworkClient.login}. */
+    makeWASocket: () => Awaitable<WASocket>;
     logger?: Logger;
+    /** Used to create a logger when `logger` is not given. */
     loggerOptions?: LoggerOptions;
+    /** Whether messages sent by the bot's own account can run commands. */
     allowSelfCommand?: boolean;
+    /** Whether command names are matched case-insensitively. Command names and aliases must be lowercase. */
+    caseInsensitiveCommands?: boolean;
 }

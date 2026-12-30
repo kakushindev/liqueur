@@ -1,7 +1,7 @@
 import type { ArgumentStream } from "@sapphire/lexure";
 import { Store } from "@sapphire/pieces";
 import { Result } from "@sapphire/result";
-import type { proto } from "baileys";
+import type { WAMessage } from "baileys";
 
 import { Identifiers } from "../lib/errors/Identifiers.js";
 import type { UserError } from "../lib/errors/UserError.js";
@@ -17,7 +17,7 @@ export class PreconditionStore extends Store<Precondition> {
     }
 
     public async messageRun(
-        data: proto.IWebMessageInfo,
+        data: WAMessage,
         args: ArgumentStream,
         command: Command,
         context: PreconditionContext = {}
