@@ -2,7 +2,7 @@
 
 ## 2.0.0
 
-See [Migrating to v2](https://kakushindev.github.io/liqueur/guide/migrating-to-v2) for upgrade steps.
+See [Migrating to v2](https://liqueur.kakushin.dev/guide/migrating-to-v2) for upgrade steps.
 
 ### Breaking changes
 
