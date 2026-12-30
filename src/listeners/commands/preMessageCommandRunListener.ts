@@ -1,12 +1,12 @@
-import { ApplyOptions } from "@nezuchan/decorators";
 import { ArgumentStream, Parser } from "@sapphire/lexure";
 import { Result } from "@sapphire/result";
-import type { proto } from "@whiskeysockets/baileys";
+import type { proto } from "baileys";
 
 import { Events } from "../../constants/EventEnums.js";
 import type { Command } from "../../stores/Command.js";
 import type { ListenerOptions } from "../../stores/Listener.js";
 import { Listener } from "../../stores/Listener.js";
+import { ApplyOptions } from "../../utils/ApplyOptions.js";
 
 @ApplyOptions<ListenerOptions>({
     event: Events.PreMessageCommandRun

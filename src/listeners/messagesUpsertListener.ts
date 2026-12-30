@@ -1,9 +1,9 @@
-import { ApplyOptions } from "@nezuchan/decorators";
-import type { BaileysEventMap } from "@whiskeysockets/baileys";
+import type { BaileysEventMap } from "baileys";
 
 import { Events } from "../constants/EventEnums.js";
 import type { ListenerOptions } from "../stores/Listener.js";
 import { Listener } from "../stores/Listener.js";
+import { ApplyOptions } from "../utils/ApplyOptions.js";
 
 @ApplyOptions<ListenerOptions>({
     event: "messages.upsert",

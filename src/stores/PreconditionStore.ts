@@ -1,7 +1,7 @@
 import type { ArgumentStream } from "@sapphire/lexure";
 import { Store } from "@sapphire/pieces";
 import { Result } from "@sapphire/result";
-import type { proto } from "@whiskeysockets/baileys";
+import type { proto } from "baileys";
 
 import { Identifiers } from "../lib/errors/Identifiers.js";
 import type { UserError } from "../lib/errors/UserError.js";

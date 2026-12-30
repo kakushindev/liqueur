@@ -1,7 +1,7 @@
 import type { ArgumentStream } from "@sapphire/lexure";
 import type { Result } from "@sapphire/result";
 import type { Awaitable } from "@sapphire/utilities";
-import type { proto } from "@whiskeysockets/baileys";
+import type { proto } from "baileys";
 
 import type { Command } from "../../stores/Command.js";
 import type { PreconditionContext } from "../../stores/Precondition.js";
