@@ -100,3 +100,7 @@ dist
 .tern-port
 
 auth_state/
+
+# VitePress
+docs/.vitepress/cache
+docs/.vitepress/dist
