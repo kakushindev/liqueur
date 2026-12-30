@@ -3,8 +3,8 @@ import { defineConfig } from "vitepress";
 export default defineConfig({
     title: "liqueur",
     description: "A command framework for WhatsApp bots built on Baileys, inspired by Sapphire.",
-    base: "/liqueur/",
     cleanUrls: true,
+    sitemap: { hostname: "https://liqueur.kakushin.dev" },
     lastUpdated: true,
     head: [["meta", { name: "theme-color", content: "#dc143c" }]],
     themeConfig: {

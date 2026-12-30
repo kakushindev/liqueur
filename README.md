@@ -7,7 +7,7 @@ A command framework for WhatsApp bots built on [Baileys](https://github.com/Whis
 [![GitHub](https://img.shields.io/github/license/kakushindev/liqueur)](https://github.com/kakushindev/liqueur/blob/main/LICENSE)
 [![npm](https://img.shields.io/npm/v/liqueur?color=crimson&logo=npm&style=flat-square)](https://www.npmjs.com/package/liqueur)
 
-[Documentation](https://kakushindev.github.io/liqueur/) · [Getting started](https://kakushindev.github.io/liqueur/guide/getting-started) · [Migrating to v2](https://kakushindev.github.io/liqueur/guide/migrating-to-v2)
+[Documentation](https://liqueur.kakushin.dev/) · [Getting started](https://liqueur.kakushin.dev/guide/getting-started) · [Migrating to v2](https://liqueur.kakushin.dev/guide/migrating-to-v2)
 
 </div>
 
@@ -76,11 +76,11 @@ export class PingCommand extends Command {
 }
 ```
 
-liqueur leaves saving credentials and reconnecting to you, since both depend on your auth storage. The [Connection and auth](https://kakushindev.github.io/liqueur/guide/connection) guide has both listeners ready to copy.
+liqueur leaves saving credentials and reconnecting to you, since both depend on your auth storage. The [Connection and auth](https://liqueur.kakushin.dev/guide/connection) guide has both listeners ready to copy.
 
 ## Documentation
 
-The documentation lives in [`docs/`](./docs) and is published at **https://kakushindev.github.io/liqueur/**. To preview it locally:
+The documentation lives in [`docs/`](./docs) and is published at **https://liqueur.kakushin.dev/**. To preview it locally:
 
 ```sh
 pnpm install
