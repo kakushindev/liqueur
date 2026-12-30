@@ -4,7 +4,6 @@ import { pino } from "pino";
 export interface LoggerOptions {
     name: string;
     debug: boolean;
-    bindings?: () => { pid: string };
     lokiHost?: URL;
     lokiAdditionalLabels?: Record<string, string>;
 }
@@ -29,12 +28,10 @@ export function createLogger(options: LoggerOptions): pino.Logger {
         });
     }
 
-    const logger = pino({
+    return pino({
         name: options.name,
         timestamp: true,
         level: options.debug ? "debug" : "info",
-        // formatters: options.bindings ? { bindings: options.bindings } : undefined,
         transport: { targets }
     });
-    return logger;
 }
