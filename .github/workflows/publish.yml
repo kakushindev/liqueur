@@ -1,22 +1,16 @@
 name: Publish to npm
-run-name: Publish liqueur from ${{ inputs.ref }} (${{ inputs.tag }})
+run-name: Publish liqueur ${{ github.event.release.tag_name || inputs.ref }}
 
 on:
+    release:
+        types: [published]
+    # Re-publishes an existing release, e.g. when the release event's run failed.
     workflow_dispatch:
         inputs:
             ref:
-                description: The branch or tag to publish
+                description: The release tag to publish
                 required: true
-                default: main
                 type: string
-            tag:
-                description: The npm dist-tag to publish under
-                required: true
-                default: latest
-                type: choice
-                options:
-                    - latest
-                    - next
 
 permissions:
     contents: read
@@ -34,11 +28,23 @@ jobs:
             contents: read
             # Lets npm authenticate through trusted publishing (OIDC) and sign provenance.
             id-token: write
+        env:
+            RELEASE_TAG: ${{ github.event.release.tag_name || inputs.ref }}
+            # Pre-releases go to `next` so `npm install liqueur` keeps resolving the latest stable version.
+            DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
         steps:
             - name: Checkout repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  ref: ${{ inputs.ref }}
+                  ref: ${{ env.RELEASE_TAG }}
+
+            - name: Check the tag matches package.json
+              run: |
+                  VERSION="$(node -p 'require("./package.json").version')"
+                  if [ "${RELEASE_TAG}" != "${VERSION}" ]; then
+                      echo "Tag ${RELEASE_TAG} does not match package.json version ${VERSION}." >&2
+                      exit 1
+                  fi
 
             - name: Setup pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -59,5 +65,3 @@ jobs:
             # Trusted publishing is implemented by the npm CLI (11.5.1 or later), so publish with npm.
             - name: Publish to npm
               run: npm publish --access public --provenance --tag "${DIST_TAG}"
-              env:
-                  DIST_TAG: ${{ inputs.tag }}
