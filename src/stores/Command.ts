@@ -3,7 +3,7 @@ import { Lexer } from "@sapphire/lexure";
 import type { AliasPieceOptions, LoaderPieceContext } from "@sapphire/pieces";
 import { AliasPiece } from "@sapphire/pieces";
 import type { Awaitable } from "@sapphire/utilities";
-import type { proto } from "@whiskeysockets/baileys";
+import type { proto } from "baileys";
 
 import type { FlagStrategyOptions } from "../lib/FlagUnorderedStrategy.js";
 import { FlagUnorderedStrategy } from "../lib/FlagUnorderedStrategy.js";

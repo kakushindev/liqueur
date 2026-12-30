@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import type { Store, Piece } from "@sapphire/pieces";
 import { container } from "@sapphire/pieces";
-import type { makeWASocket, proto } from "@whiskeysockets/baileys";
+import type { makeWASocket, proto } from "baileys";
 import type { Logger } from "pino";
 
 import { CommandStore } from "../stores/CommandStore.js";

@@ -1,5 +1,5 @@
 import type { ArgumentStream } from "@sapphire/lexure";
-import type { proto } from "@whiskeysockets/baileys";
+import type { proto } from "baileys";
 
 import type { Command } from "../../../stores/Command.js";
 import type { PreconditionContext } from "../../../stores/Precondition.js";

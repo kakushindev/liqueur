@@ -1,23 +1,21 @@
 {
     "compilerOptions": {
-        "target": "ESNext",
+        "target": "ES2024",
         "module": "NodeNext",
         "moduleResolution": "NodeNext",
-        "lib": ["ESNext"],
+        "lib": ["ES2024"],
+        "types": ["node"],
         "strict": true,
+        "rootDir": "src",
         "outDir": "dist",
-        "esModuleInterop": true,
-        "allowSyntheticDefaultImports": true,
-        "experimentalDecorators": true,
-        "emitDecoratorMetadata": true,
+        "verbatimModuleSyntax": true,
         "skipLibCheck": true,
         "noEmitHelpers": true,
         "importHelpers": true,
-        "resolveJsonModule": true,
-        "typeRoots": ["node_modules/@types", "src/typings"],
         "declaration": true,
-        "declarationMap": true
+        "declarationMap": true,
+        "sourceMap": true,
+        "experimentalDecorators": true
     },
-    "exclude": [],
     "include": ["src/**/*"]
 }
