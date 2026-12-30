@@ -1,0 +1,24 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "unicorn", "oxc", "import", "node", "promise"],
+    "categories": {
+        "correctness": "error",
+        "suspicious": "warn",
+        "perf": "warn"
+    },
+    "rules": {
+        "typescript/consistent-type-imports": "error",
+        "typescript/no-explicit-any": "warn",
+        "import/no-cycle": "off",
+        "eqeqeq": "error",
+        "no-var": "error",
+        "prefer-const": "error",
+        "no-await-in-loop": "off"
+    },
+    "env": {
+        "builtin": true,
+        "node": true,
+        "es2024": true
+    },
+    "ignorePatterns": ["dist", "docs/.vitepress/cache", "docs/.vitepress/dist"]
+}

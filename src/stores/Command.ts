@@ -1,9 +1,14 @@
-import { AliasPiece, AliasPieceOptions, LoaderPieceContext } from "@sapphire/pieces";
-import { FlagStrategyOptions, FlagUnorderedStrategy } from "../lib/FlagUnorderedStrategy.js";
-import { ArgumentStream, IUnorderedStrategy, Lexer } from "@sapphire/lexure";
-import { PreconditionContainerArray, PreconditionEntryResolvable } from "../lib/preconditions/PreconditionContainerArray.js";
-import { proto } from "@whiskeysockets/baileys";
-import { Awaitable } from "@sapphire/utilities";
+import type { ArgumentStream, IUnorderedStrategy } from "@sapphire/lexure";
+import { Lexer } from "@sapphire/lexure";
+import type { AliasPieceOptions, LoaderPieceContext } from "@sapphire/pieces";
+import { AliasPiece } from "@sapphire/pieces";
+import type { Awaitable } from "@sapphire/utilities";
+import type { proto } from "@whiskeysockets/baileys";
+
+import type { FlagStrategyOptions } from "../lib/FlagUnorderedStrategy.js";
+import { FlagUnorderedStrategy } from "../lib/FlagUnorderedStrategy.js";
+import type { PreconditionEntryResolvable } from "../lib/preconditions/PreconditionContainerArray.js";
+import { PreconditionContainerArray } from "../lib/preconditions/PreconditionContainerArray.js";
 
 export class Command extends AliasPiece<CommandOptions> {
     public lexer: Lexer;

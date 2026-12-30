@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-namespace */
-/* eslint-disable class-methods-use-this */
 export class UserError extends Error {
     public readonly identifier: string;
     public readonly context: unknown;

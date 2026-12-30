@@ -1,7 +1,5 @@
-/* eslint-disable class-methods-use-this */
-/* eslint-disable @typescript-eslint/no-namespace */
+import type { Precondition } from "../../stores/Precondition.js";
 import { UserError } from "./UserError.js";
-import { Precondition } from "../../stores/Precondition.js";
 
 /**
  * Errors thrown by preconditions

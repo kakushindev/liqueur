@@ -1,12 +1,13 @@
-/* eslint-disable class-methods-use-this */
-import { LoaderPieceContext, Piece, PieceOptions } from "@sapphire/pieces";
-import { Awaitable } from "@sapphire/utilities";
-import { Command } from "./Command.js";
+import type { ArgumentStream } from "@sapphire/lexure";
+import type { LoaderPieceContext, PieceOptions } from "@sapphire/pieces";
+import { Piece } from "@sapphire/pieces";
 import { Result } from "@sapphire/result";
-import { UserError } from "../lib/errors/UserError.js";
+import type { Awaitable } from "@sapphire/utilities";
+import type { proto } from "@whiskeysockets/baileys";
+
 import { PreconditionError } from "../lib/errors/PreconditionError.js";
-import { ArgumentStream } from "@sapphire/lexure";
-import { proto } from "@whiskeysockets/baileys";
+import type { UserError } from "../lib/errors/UserError.js";
+import type { Command } from "./Command.js";
 
 export class Precondition extends Piece {
     public readonly position: number | null;
@@ -16,7 +17,12 @@ export class Precondition extends Piece {
         this.position = options.position ?? null;
     }
 
-    public messageRun?(data: proto.IWebMessageInfo, args: ArgumentStream, command: Command, context?: PreconditionContext): Awaitable<Result<unknown, UserError>>;
+    public messageRun?(
+        data: proto.IWebMessageInfo,
+        args: ArgumentStream,
+        command: Command,
+        context?: PreconditionContext
+    ): Awaitable<Result<unknown, UserError>>;
 
     public error(options: Omit<PreconditionError.Options, "precondition"> = {}): Awaitable<Result<unknown, UserError>> {
         return Result.err(new PreconditionError({ precondition: this, ...options }));

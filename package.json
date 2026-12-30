@@ -3,31 +3,24 @@
     "version": "1.2.0",
     "description": "A rich-featured and flexible command framework for building WhatsApp bot with baileys inspired by @sapphire framework.",
     "keywords": [
+        "baileys",
         "framework",
-        "whatsapp",
-        "whatsapp-bot",
         "kakushin",
         "sapphire",
-        "baileys",
-        "whatsapp-api"
+        "whatsapp",
+        "whatsapp-api",
+        "whatsapp-bot"
     ],
     "homepage": "https://github.com/kakushindev/liqueur#readme",
     "bugs": {
         "url": "https://github.com/kakushindev/liqueur/issues"
     },
+    "license": "AGPL-3.0",
+    "author": "Kakushin Devs <hello@kakushin.dev>",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/kakushindev/liqueur.git"
     },
-    "license": "AGPL-3.0",
-    "author": "Kakushin Devs <hello@kakushin.dev>",
-    "type": "module",
-    "exports": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js"
-    },
-    "main": "dist/index.js",
-    "types": "./dist/index.d.ts",
     "files": [
         "dist/**",
         "LICENSE",
@@ -35,16 +28,20 @@
         "package.json",
         "pnpm-lock.yaml"
     ],
+    "type": "module",
+    "main": "dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+    },
     "scripts": {
         "build": "pnpm run lint && pnpm run compile",
         "compile": "tsc --build tsconfig.json",
-        "lint": "eslint . --ignore-path .gitignore --ext .ts",
-        "lint:fix": "pnpm run lint --fix",
+        "lint": "oxlint && oxfmt --check",
+        "lint:fix": "oxlint --fix && oxfmt",
+        "format": "oxfmt",
         "release": "pnpm publish --access public --no-git-checks"
-    },
-    "eslintConfig": {
-        "extends": "@hazmi35/eslint-config/typescript",
-        "ignorePatterns": "dist/*"
     },
     "dependencies": {
         "@discordjs/collection": "^1.5.3",
@@ -62,11 +59,9 @@
         "tslib": "^2.6.2"
     },
     "devDependencies": {
-        "@hazmi35/eslint-config": "^11.0.0",
         "@types/node": "^18.19.14",
-        "@typescript-eslint/eslint-plugin": "^6.21.0",
-        "@typescript-eslint/parser": "^6.21.0",
-        "eslint": "^8.56.0",
+        "oxfmt": "^0.85.0",
+        "oxlint": "^1.100.0",
         "rimraf": "^5.0.5",
         "typescript": "^5.1.6"
     },

@@ -1,8 +1,8 @@
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-unnecessary-condition */
-import { LoaderPieceContext, Piece, PieceOptions } from "@sapphire/pieces";
+import type { EventEmitter } from "node:events";
+
+import type { LoaderPieceContext, PieceOptions } from "@sapphire/pieces";
+import { Piece } from "@sapphire/pieces";
 import { Result } from "@sapphire/result";
-import { EventEmitter } from "node:events";
 
 export abstract class Listener extends Piece {
     public emitter: EventEmitter | null;
@@ -14,15 +14,17 @@ export abstract class Listener extends Piece {
         super(context, options);
 
         this.emitter =
-			typeof options.emitter === "undefined"
-			    ? this.container.client
-			    : (typeof options.emitter === "string" ? (Reflect.get(this.container.client, options.emitter) as EventEmitter) : options.emitter) ??
-				  null;
+            typeof options.emitter === "undefined"
+                ? this.container.client
+                : ((typeof options.emitter === "string"
+                      ? (Reflect.get(this.container.client, options.emitter) as EventEmitter)
+                      : options.emitter) ?? null);
 
         this.event = options.event ?? this.name;
         this.once = options.once ?? false;
 
-        this._listener = this.emitter && this.event ? this.once ? this._runOnce.bind(this) : this._run.bind(this) : null;
+        this._listener =
+            this.emitter && this.event ? (this.once ? this._runOnce.bind(this) : this._run.bind(this)) : null;
 
         if (this.emitter === null || this._listener === null) this.enabled = false;
     }

@@ -1,11 +1,13 @@
+import type { ArgumentStream } from "@sapphire/lexure";
 import { Store } from "@sapphire/pieces";
-import { Precondition, PreconditionContext } from "./Precondition.js";
-import { Command } from "./Command.js";
 import { Result } from "@sapphire/result";
-import { ArgumentStream } from "@sapphire/lexure";
-import { proto } from "@whiskeysockets/baileys";
+import type { proto } from "@whiskeysockets/baileys";
+
 import { Identifiers } from "../lib/errors/Identifiers.js";
-import { UserError } from "../lib/errors/UserError.js";
+import type { UserError } from "../lib/errors/UserError.js";
+import type { Command } from "./Command.js";
+import type { PreconditionContext } from "./Precondition.js";
+import { Precondition } from "./Precondition.js";
 
 export class PreconditionStore extends Store<Precondition> {
     private readonly globalPreconditions: Precondition[] = [];
@@ -14,14 +16,19 @@ export class PreconditionStore extends Store<Precondition> {
         super(Precondition, { name: "preconditions" });
     }
 
-    public async messageRun(data: proto.IWebMessageInfo, args: ArgumentStream, command: Command, context: PreconditionContext = {}): Promise<Result<unknown, UserError>> {
+    public async messageRun(
+        data: proto.IWebMessageInfo,
+        args: ArgumentStream,
+        command: Command,
+        context: PreconditionContext = {}
+    ): Promise<Result<unknown, UserError>> {
         for (const precondition of this.globalPreconditions) {
             const result = precondition.messageRun
                 ? await precondition.messageRun(data, args, command, context)
                 : await precondition.error({
-                    identifier: Identifiers.PreconditionMissingMessageHandler,
-                    message: `The precondition "${precondition.name}" is missing a "messageRun" handler, but it was requested for the "${command.name}" command.`
-				  });
+                      identifier: Identifiers.PreconditionMissingMessageHandler,
+                      message: `The precondition "${precondition.name}" is missing a "messageRun" handler, but it was requested for the "${command.name}" command.`
+                  });
 
             if (result.isErr()) {
                 return result;

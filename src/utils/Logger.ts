@@ -1,4 +1,5 @@
-import { pino, TransportTargetOptions } from "pino";
+import type { TransportTargetOptions } from "pino";
+import { pino } from "pino";
 
 export interface LoggerOptions {
     name: string;

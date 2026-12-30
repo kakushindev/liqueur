@@ -3,9 +3,7 @@
         "target": "ESNext",
         "module": "NodeNext",
         "moduleResolution": "NodeNext",
-        "lib": [
-            "ESNext"
-        ],
+        "lib": ["ESNext"],
         "strict": true,
         "outDir": "dist",
         "esModuleInterop": true,
@@ -16,15 +14,10 @@
         "noEmitHelpers": true,
         "importHelpers": true,
         "resolveJsonModule": true,
-        "typeRoots": [
-            "node_modules/@types",
-            "src/typings"
-        ],
+        "typeRoots": ["node_modules/@types", "src/typings"],
         "declaration": true,
         "declarationMap": true
     },
     "exclude": [],
-    "include": [
-        "src/**/*"
-    ]
+    "include": ["src/**/*"]
 }
