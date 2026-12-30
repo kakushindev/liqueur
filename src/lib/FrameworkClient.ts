@@ -1,12 +1,12 @@
-import EventEmitter from "node:events";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { EventEmitter } from "node:events";
 
-import type { Store, Piece } from "@sapphire/pieces";
 import { container } from "@sapphire/pieces";
-import type { makeWASocket, proto } from "baileys";
+import type { BaileysEventEmitter, proto, WASocket } from "baileys";
 import type { Logger } from "pino";
 
+import { possibleMessageCommandRun } from "../listeners/commands/possibleMessageCommandListener.js";
+import { preMessageCommandRun } from "../listeners/commands/preMessageCommandRunListener.js";
+import { MessagesUpsert } from "../listeners/messagesUpsertListener.js";
 import { CommandStore } from "../stores/CommandStore.js";
 import { ListenerStore } from "../stores/ListenerStore.js";
 import { PreconditionStore } from "../stores/PreconditionStore.js";
@@ -14,37 +14,52 @@ import type { LoggerOptions } from "../utils/Logger.js";
 import { createLogger } from "../utils/Logger.js";
 
 export class FrameworkClient extends EventEmitter {
-    public stores = container.stores;
-    public socket: ReturnType<typeof makeWASocket> | undefined;
-    public logger: Logger;
+    public readonly stores = container.stores;
+    public readonly logger: Logger;
+    /** The current Baileys socket, set by {@link FrameworkClient.login}. */
+    public socket: WASocket | undefined;
+    /** The current socket's event emitter; listeners with `emitter: "baileysEmitter"` attach to it. */
+    public baileysEmitter: BaileysEventEmitter | undefined;
+    #loading: Promise<void> | undefined;
 
     public constructor(public readonly options: FrameworkClientOptions) {
         super();
         container.client = this;
+
         if (options.logger) {
             this.logger = options.logger;
+        } else if (options.loggerOptions) {
+            this.logger = createLogger(options.loggerOptions);
         } else {
-            if (!this.options.loggerOptions)
-                throw new Error("FrameworkClient#loggerOptions must be passed if FrameworkClient#logger is undefined.");
-            this.logger = createLogger(this.options.loggerOptions);
+            throw new Error("FrameworkClient#loggerOptions must be passed if FrameworkClient#logger is undefined.");
         }
+
+        const listeners = new ListenerStore();
+        this.stores.register(listeners).register(new CommandStore()).register(new PreconditionStore());
+        void listeners.loadPiece({ name: "CoreMessagesUpsert", piece: MessagesUpsert });
+        void listeners.loadPiece({ name: "CorePossibleMessageCommand", piece: possibleMessageCommandRun });
+        void listeners.loadPiece({ name: "CorePreMessageCommandRun", piece: preMessageCommandRun });
+        this.stores.registerPath(options.baseUserDirectory);
     }
 
-    public async login(): Promise<any> {
-        this.socket = await this.options.makeWASocket();
+    /**
+     * Creates a socket with `options.makeWASocket`. The first call loads every store; later calls
+     * (e.g. reconnecting after `connection.update` reports `close`) only move listeners to the new socket.
+     */
+    public async login(): Promise<WASocket> {
+        const socket = await this.options.makeWASocket();
+        this.socket = socket;
+        this.baileysEmitter = socket.ev;
 
-        Object.assign(this, {
-            baileysEmitter: this.socket.ev
-        });
+        if (this.#loading) {
+            await this.#loading;
+            for (const listener of this.stores.get("listeners").values()) listener.rebind();
+        } else {
+            this.#loading = Promise.all([...this.stores.values()].map(store => store.loadAll())).then(() => undefined);
+            await this.#loading;
+        }
 
-        const currentDir = dirname(fileURLToPath(import.meta.url));
-        this.stores
-            .register(new ListenerStore().registerPath(resolve(currentDir, "..", "listeners")))
-            .register(new CommandStore())
-            .register(new PreconditionStore().registerPath(resolve(currentDir, "..", "preconditions")));
-
-        this.stores.registerPath(this.options.baseUserDirectory);
-        await Promise.all([...this.stores.values()].map((store: Store<Piece>) => store.loadAll()));
+        return socket;
     }
 }
 
@@ -61,9 +76,10 @@ declare module "@sapphire/pieces" {
 }
 
 export interface FrameworkClientOptions {
+    /** The directory containing the `commands`, `listeners` and `preconditions` folders. */
     baseUserDirectory?: string;
     fetchPrefix: (msg: proto.IWebMessageInfo) => Promise<string>;
-    makeWASocket: () => Promise<ReturnType<typeof makeWASocket>>;
+    makeWASocket: () => Promise<WASocket>;
     logger?: Logger;
     loggerOptions?: LoggerOptions;
     allowSelfCommand?: boolean;

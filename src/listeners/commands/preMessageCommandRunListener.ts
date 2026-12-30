@@ -6,12 +6,15 @@ import { Events } from "../../constants/EventEnums.js";
 import type { Command } from "../../stores/Command.js";
 import type { ListenerOptions } from "../../stores/Listener.js";
 import { Listener } from "../../stores/Listener.js";
-import { ApplyOptions } from "../../utils/ApplyOptions.js";
 
-@ApplyOptions<ListenerOptions>({
-    event: Events.PreMessageCommandRun
-})
 export class preMessageCommandRun extends Listener {
+    public constructor(context: Listener.LoaderContext, options: ListenerOptions) {
+        super(context, {
+            ...options,
+            event: Events.PreMessageCommandRun
+        });
+    }
+
     public async run({
         msg,
         command,
